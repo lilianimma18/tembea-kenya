@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}Tembea Kenya — Discover the Magic{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+<nav class="navbar" id="navbar">
+  <div class="nav-inner">
+    <a href="{{ url_for('home') }}" class="nav-logo">
+      <svg class="logo-icon" viewBox="0 0 32 32" fill="none">
+        <circle cx="16" cy="16" r="14" stroke="#C8890A" stroke-width="1.5"/>
+        <path d="M16 7 C11 12 9 17 12.5 21 C14 23 16 24 16 24 C16 24 18 23 19.5 21 C23 17 21 12 16 7Z" fill="#C8890A"/>
+        <circle cx="16" cy="16" r="2.5" fill="white"/>
+      </svg>
+      <div class="logo-text">
+        <span class="logo-name">Tembea Kenya</span>
+        <span class="logo-tag">Discover the Magic</span>
+      </div>
+    </a>
+
+    <ul class="nav-links">
+      <li>
+        <a href="{{ url_for('home') }}" class="nav-link {% if request.endpoint=='home' %}active{% endif %}">
+          <svg viewBox="0 0 20 20" fill="currentColor"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/></svg>
+          Home
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('discover') }}" class="nav-link {% if request.endpoint=='discover' %}active{% endif %}">
+          <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"/></svg>
+          Explore
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('explore_map') }}" class="nav-link {% if request.endpoint=='explore_map' %}active{% endif %}">
+          <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M12 1.586l-4 4-1.293-1.293A1 1 0 005 5v12a1 1 0 001.707.707L10 14.414l4.293 4.293A1 1 0 0016 18V6a1 1 0 00-.707-.707L12 1.586zM10 12.586l-3 3V6.414l3-3v9.172zm2-9.172l3 3v9.172l-3-3V3.414z" clip-rule="evenodd"/></svg>
+          Map
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('about') }}" class="nav-link {% if request.endpoint=='about' %}active{% endif %}">
+          <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/></svg>
+          About
+        </a>
+      </li>
+      {% if session.get('is_admin') %}
+      <li>
+        <a href="{{ url_for('admin') }}" class="nav-link {% if request.endpoint=='admin' %}active{% endif %}">
+          <svg viewBox="0 0 20 20" fill="currentColor"><path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z"/></svg>
+          Admin
+        </a>
+      </li>
+      {% endif %}
+      
+      <!-- Auth Dropdown -->
+      <li class="auth-dropdown-container">
+        {% if session.get('user_id') %}
+          <button class="auth-btn user-menu-btn" id="userMenuBtn" aria-label="Open account menu">
+            <span>&#128100;</span>
+            <span class="auth-btn-label">Hi, {{ session.get('username', 'Account') }}</span>
+            <svg class="dropdown-arrow" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+          </button>
+          <div class="auth-dropdown" id="userDropdown">
+            <a href="{{ url_for('saved') }}" class="auth-menu-item">
+              <svg viewBox="0 0 20 20" fill="currentColor"><path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v12a1 1 0 01-1 1H4a1 1 0 01-1-1V4zm2 2a1 1 0 100 2h10a1 1 0 100-2H5zm0 4a1 1 0 100 2h6a1 1 0 100-2H5zm0 4a1 1 0 100 2h6a1 1 0 100-2H5z"/></svg>
+              My Trips
+            </a>
+            <a href="{{ url_for('logout') }}" class="auth-menu-item">
+              <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3 3a1 1 0 00-1 1v12a1 1 0 102 0V4a1 1 0 00-1-1zm10.293 9.293a1 1 0 001.414 0l3-3a1 1 0 00-1.414-1.414L11 9.586V5a1 1 0 10-2 0v4.586L6.707 7.293a1 1 0 00-1.414 1.414l3 3z" clip-rule="evenodd"/></svg>
+              Logout
+            </a>
+          </div>
+        {% else %}
+          <button class="auth-btn" id="authBtn" aria-label="Open account menu">
+            <span>&#128100;</span>
+            <span class="auth-btn-label">Sign Up</span>
+            <svg class="dropdown-arrow" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+          </button>
+          <div class="auth-dropdown" id="authDropdown">
+            <a href="{{ url_for('login') }}" class="auth-menu-item">
+              <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3 3a1 1 0 00-1 1v12a1 1 0 102 0V4a1 1 0 00-1-1zm10.293 9.293a1 1 0 001.414 0l3-3a1 1 0 00-1.414-1.414L11 9.586V5a1 1 0 10-2 0v4.586L6.707 7.293a1 1 0 00-1.414 1.414l3 3z" clip-rule="evenodd"/></svg>
+              Login
+            </a>
+            <a href="{{ url_for('register') }}" class="auth-menu-item">
+              <svg viewBox="0 0 20 20" fill="currentColor"><path d="M8 9a3 3 0 100-6 3 3 0 000 6zM8 11a6 6 0 100 12 6 6 0 000-12zM9 15a1 1 0 100-2 1 1 0 000 2zm3-1a1 1 0 11-2 0 1 1 0 012 0zm-6 0a1 1 0 11-2 0 1 1 0 012 0z"/></svg>
+              Sign Up
+            </a>
+          </div>
+        {% endif %}
+      </li>
+    </ul>
+
+    <button class="nav-mobile-toggle" id="mobileToggle" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<style>
+/* Auth Dropdown Styles */
+.auth-dropdown-container {
+  position: relative;
+}
+
+.auth-btn {
+  padding: 0.5rem 1rem;
+  background: none;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: #374151;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+}
+
+.auth-btn:hover {
+  border-color: #c8890a;
+  background: #fff7ed;
+  color: #c8890a;
+}
+
+.user-menu-btn {
+  gap: 0.75rem;
+  min-width: 180px;
+}
+
+.user-email {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dropdown-arrow {
+  width: 1rem;
+  height: 1rem;
+  transition: transform 0.2s;
+}
+
+.auth-dropdown-container.active .dropdown-arrow {
+  transform: rotate(180deg);
+}
+
+.auth-dropdown {
+  display: none;
+  position: absolute;
+  top: 100%;
+  right: 0;
+  min-width: 180px;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  margin-top: 0.5rem;
+  z-index: 1000;
+  overflow: hidden;
+}
+
+.auth-dropdown.show {
+  display: block;
+}
+
+.auth-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  color: #374151;
+  text-decoration: none;
+  border-bottom: 1px solid #f3f4f6;
+  transition: background 0.2s;
+}
+
+.auth-menu-item:last-child {
+  border-bottom: none;
+}
+
+.auth-menu-item:hover {
+  background: #f9fafb;
+  color: #c8890a;
+}
+
+.auth-menu-item svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+@media (max-width: 768px) {
+  .auth-btn {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+  }
+
+  .user-email {
+    display: none;
+  }
+
+  .auth-dropdown {
+    right: -50%;
+  }
+}
+</style>
+
+<script>
+// Auth dropdown toggle
+function setupAuthDropdown() {
+  const authBtn = document.getElementById('authBtn');
+  const userMenuBtn = document.getElementById('userMenuBtn');
+  const authDropdown = document.getElementById('authDropdown');
+  const userDropdown = document.getElementById('userDropdown');
+  const container = document.querySelector('.auth-dropdown-container');
+
+  const toggleDropdown = (btn, dropdown) => {
+    if (!btn || !dropdown) return;
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      dropdown.classList.toggle('show');
+      container.classList.toggle('active');
+    });
+  };
+
+  toggleDropdown(authBtn, authDropdown);
+  toggleDropdown(userMenuBtn, userDropdown);
+
+  // Close dropdown when clicking outside
+  document.addEventListener('click', () => {
+    if (authDropdown) authDropdown.classList.remove('show');
+    if (userDropdown) userDropdown.classList.remove('show');
+    container.classList.remove('active');
+  });
+
+  // Close on escape key
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if (authDropdown) authDropdown.classList.remove('show');
+      if (userDropdown) userDropdown.classList.remove('show');
+      container.classList.remove('active');
+    }
+  });
+
+  // Password visibility toggles
+  document.querySelectorAll('.toggle-password').forEach((button) => {
+    button.addEventListener('click', () => {
+      const targetId = button.getAttribute('data-target');
+      const input = document.getElementById(targetId);
+      if (input) {
+        if (input.type === 'password') {
+          input.type = 'text';
+          button.textContent = '🙈';
+        } else {
+          input.type = 'password';
+          button.textContent = '👁️';
+        }
+      }
+    });
+  });
+}
+
+document.addEventListener('DOMContentLoaded', setupAuthDropdown);
+</script>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="{{ url_for('home') }}">Home</a>
+  <a href="{{ url_for('discover') }}">Explore</a>
+  <a href="{{ url_for('explore_map') }}">Map</a>
+  <a href="{{ url_for('about') }}">About</a>
+  <a href="{{ url_for('admin') }}">Admin</a>
+</div>
+
+{% block content %}{% endblock %}
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <a href="{{ url_for('home') }}" class="nav-logo">
+        <svg class="logo-icon" viewBox="0 0 32 32" fill="none">
+          <circle cx="16" cy="16" r="14" stroke="#C8890A" stroke-width="1.5"/>
+          <path d="M16 7 C11 12 9 17 12.5 21 C14 23 16 24 16 24 C16 24 18 23 19.5 21 C23 17 21 12 16 7Z" fill="#C8890A"/>
+          <circle cx="16" cy="16" r="2.5" fill="white"/>
+        </svg>
+        <div class="logo-text">
+          <span class="logo-name">Tembea Kenya</span>
+          <span class="logo-tag">Discover the Magic</span>
+        </div>
+      </a>
+      <p class="footer-desc">Discover Kenya's hidden gems and iconic destinations. From savannas to beaches, mountains to lakes.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Quick Links</h4>
+      <ul>
+        <li><a href="{{ url_for('home') }}">Home</a></li>
+        <li><a href="{{ url_for('discover') }}">Explore Destinations</a></li>
+        <li><a href="{{ url_for('explore_map') }}">Interactive Map</a></li>
+        <li><a href="{{ url_for('about') }}">About Us</a></li>
+        <li><a href="{{ url_for('admin') }}">Admin Dashboard</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Explore By Category</h4>
+      <div class="footer-tags">
+        {% for cat in ['Safari','Beach','Mountain','Lake','Adventure','Cultural'] %}
+        <a href="{{ url_for('discover', category=cat) }}" class="footer-tag">{{ cat }}</a>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>&copy; 2026 Tembea Kenya. All rights reserved.</span>
+    <span>Made with care for Kenya</span>
+  </div>
+</footer>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

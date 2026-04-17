@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}About — Tembea Kenya{% endblock %}
+
+{% block content %}
+<div class="about-page">
+  <div class="about-hero">
+    <div class="about-hero-bg" style="background-image:url('https://images.unsplash.com/photo-1547471080-7cc2caa01a7e?auto=format&fit=crop&w=1600&q=80')"></div>
+    <div class="about-hero-overlay"></div>
+    <div class="about-hero-content">
+      <h1>About Tembea Kenya</h1>
+      <p>Tembea means "travel" in Swahili — and that's exactly what we want you to do.</p>
+    </div>
+  </div>
+
+  <div class="about-body">
+    <div class="about-section">
+      <h2>Our Mission</h2>
+      <p>Tembea Kenya is a data-driven travel discovery platform built to surface Kenya's most extraordinary destinations — including the hidden gems that most tourists never find. We believe every county in Kenya has something magical to offer, and our technology helps you discover it.</p>
+    </div>
+
+    <div class="about-features">
+      <div class="about-feature">
+        <div class="feature-icon-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.362 5.214A8.252 8.252 0 0112 21 8.25 8.25 0 016.038 7.048 8.287 8.287 0 009 9.6a8.983 8.983 0 013.361-6.867 8.21 8.21 0 003 2.48z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 18a3.75 3.75 0 00.495-7.467 5.99 5.99 0 00-1.925 3.546 5.974 5.974 0 01-2.133-1A3.75 3.75 0 0012 18z"/>
+          </svg>
+        </div>
+        <h3>Hidden Gem Algorithm</h3>
+        <p>We flag destinations with fewer than 400 reviews but ratings above 4.2 — places locals love but tourists haven't discovered yet.</p>
+      </div>
+      <div class="about-feature">
+        <div class="feature-icon-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 6.75V15m6-6v8.25m.503 3.498l4.875-2.437c.381-.19.622-.58.622-1.006V4.82c0-.836-.88-1.38-1.628-1.006l-3.869 1.934c-.317.159-.69.159-1.006 0L9.503 3.252a1.125 1.125 0 00-1.006 0L3.622 5.689C3.24 5.88 3 6.27 3 6.695V19.18c0 .836.88 1.38 1.628 1.006l3.869-1.934c.317-.159.69-.159 1.006 0l4.994 2.497c.317.158.69.158 1.006 0z"/>
+          </svg>
+        </div>
+        <h3>Interactive Map</h3>
+        <p>Explore all of Kenya's destinations on a live map. Filter by category, click any pin to see details and plan your visit.</p>
+      </div>
+      <div class="about-feature">
+        <div class="feature-icon-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25"/>
+          </svg>
+        </div>
+        <h3>Nearby Essentials</h3>
+        <p>For every destination, see nearby hotels, restaurants and supermarkets so you can plan a complete, stress-free trip.</p>
+      </div>
+      <div class="about-feature">
+        <div class="feature-icon-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/>
+          </svg>
+        </div>
+        <h3>Travel Buddy</h3>
+        <p>Every page shares a curated Kenya fun fact — your intelligent travel companion with local knowledge you won't find elsewhere.</p>
+      </div>
+    </div>
+
+    <div class="about-tech">
+      <h2>Built With</h2>
+      <div class="tech-pills">
+        <span class="tech-pill">Python / Flask</span>
+        <span class="tech-pill">SQLite</span>
+        <span class="tech-pill">Google Places API</span>
+        <span class="tech-pill">Leaflet.js</span>
+        <span class="tech-pill">OpenStreetMap</span>
+        <span class="tech-pill">Unsplash</span>
+      </div>
+    </div>
+
+    <div class="about-cta">
+      <h2>Ready to Explore Kenya?</h2>
+      <a href="{{ url_for('discover') }}" class="btn-primary btn-large">Start Exploring</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

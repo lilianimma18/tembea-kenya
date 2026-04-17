@@ -1,0 +1,447 @@
+{% extends "base.html" %}
+{% block title %}{{ dest.name }} — Tembea Kenya{% endblock %}
+
+{% block content %}
+<div class="detail-page">
+
+  <div class="detail-hero">
+    <img src="{{ dest.image_url }}" alt="{{ dest.name }}" class="detail-hero-img"
+         onerror="this.src='https://images.unsplash.com/photo-1547471080-7cc2caa01a7e?auto=format&fit=crop&w=1600&q=85'"/>
+    <div class="detail-hero-overlay"></div>
+    <div class="detail-hero-content">
+      <div class="detail-badges">
+        <span class="badge badge-cat badge-{{ dest.category|lower }}">{{ dest.category }}</span>
+        {% if dest.is_hidden_gem %}<span class="badge badge-gem">Hidden Gem</span>{% endif %}
+        {% if dest.is_featured %}<span class="badge badge-featured">Featured</span>{% endif %}
+      </div>
+      <h1 class="detail-title">{{ dest.name }}</h1>
+      <p class="detail-location">
+        <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/></svg>
+        {{ dest.county or dest.region or 'Kenya' }}
+      </p>
+    </div>
+  </div>
+
+  <div class="breadcrumb">
+    <a href="{{ url_for('home') }}">Home</a>
+    <span>/</span>
+    <a href="{{ url_for('discover') }}">Explore</a>
+    <span>/</span>
+    {% if dest.category %}
+    <a href="{{ url_for('discover', category=dest.category) }}">{{ dest.category }}</a>
+    <span>/</span>
+    {% endif %}
+    <span>{{ dest.name }}</span>
+  </div>
+
+  <div class="detail-body">
+    <div class="detail-main">
+
+      <div class="detail-section">
+        <h2>About {{ dest.name }}</h2>
+        <p class="detail-desc">{{ dest.description or 'A remarkable destination in Kenya waiting to be discovered.' }}</p>
+      </div>
+
+      <div class="detail-info-cards">
+        {% if dest.rating %}
+        <div class="info-card">
+          <div class="info-icon-wrap">
+            <svg viewBox="0 0 20 20" fill="currentColor"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+          </div>
+          <div>
+            <div class="info-value">{{ dest.rating }}/5.0</div>
+            <div class="info-label">Rating</div>
+          </div>
+        </div>
+        {% endif %}
+        {% if dest.user_ratings_total %}
+        <div class="info-card">
+          <div class="info-icon-wrap">
+            <svg viewBox="0 0 20 20" fill="currentColor"><path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v1h8v-1zM6 8a2 2 0 11-4 0 2 2 0 014 0zM16 18v-1a5.972 5.972 0 00-.75-2.906A3.005 3.005 0 0119 15v1h-3zM4.75 14.094A5.973 5.973 0 004 17v1H1v-1a3 3 0 013.75-2.906z"/></svg>
+          </div>
+          <div>
+            <div class="info-value">{{ dest.user_ratings_total }}</div>
+            <div class="info-label">Reviews</div>
+          </div>
+        </div>
+        {% endif %}
+        {% if dest.price_level %}
+        <div class="info-card">
+          <div class="info-icon-wrap">
+            <svg viewBox="0 0 20 20" fill="currentColor"><path d="M8.433 7.418c.155-.103.346-.196.567-.267v1.698a2.305 2.305 0 01-.567-.267C8.07 8.34 8 8.114 8 8c0-.114.07-.34.433-.582zM11 12.849v-1.698c.22.071.412.164.567.267.364.243.433.468.433.582 0 .114-.07.34-.433.582a2.305 2.305 0 01-.567.267z"/><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-13a1 1 0 10-2 0v.092a4.535 4.535 0 00-1.676.662C6.602 6.234 6 7.009 6 8c0 .99.602 1.765 1.324 2.246.48.32 1.054.545 1.676.662v1.941c-.391-.127-.68-.317-.843-.504a1 1 0 10-1.51 1.31c.562.649 1.413 1.076 2.353 1.253V15a1 1 0 102 0v-.092a4.535 4.535 0 001.676-.662C13.398 13.766 14 12.991 14 12c0-.99-.602-1.765-1.324-2.246A4.535 4.535 0 0011 9.092V7.151c.391.127.68.317.843.504a1 1 0 101.511-1.31c-.563-.649-1.413-1.076-2.354-1.253V5z" clip-rule="evenodd"/></svg>
+          </div>
+          <div>
+            <div class="info-value">{{ dest.price_level | price_display }}</div>
+            <div class="info-label">Kiwango cha Bei</div>
+          </div>
+        </div>
+        {% endif %}
+        {% if dest.is_hidden_gem %}
+        <div class="info-card info-card--gem">
+          <div class="info-icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.362 5.214A8.252 8.252 0 0112 21 8.25 8.25 0 016.038 7.048 8.287 8.287 0 009 9.6a8.983 8.983 0 013.361-6.867 8.21 8.21 0 003 2.48z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 18a3.75 3.75 0 00.495-7.467 5.99 5.99 0 00-1.925 3.546 5.974 5.974 0 01-2.133-1A3.75 3.75 0 0012 18z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="info-value">Hidden Gem</div>
+            <div class="info-label">Highly rated, undiscovered</div>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+
+      <div class="detail-actions">
+        {% if session.get('user_id') %}
+        <button id="favoriteBtn" class="btn-outline btn-favorite {{ 'active' if is_favorite else '' }}" onclick="toggleFavorite('{{ dest.place_id }}', {{ 'true' if is_favorite else 'false' }})">
+          <span class="favorite-icon">{{ '♥' if is_favorite else '♡' }}</span>
+          {{ 'Saved to Visit List' if is_favorite else 'Save to Visit List' }}
+        </button>
+        {% else %}
+        <div class="auth-note">Sign in to save this place or write a review.</div>
+        {% endif %}
+      </div>
+
+      <div class="detail-section review-section">
+        <div class="reviews-header">
+          <h2>Traveller Reviews</h2>
+        </div>
+
+        {% if session.get('user_id') %}
+        <form action="{{ url_for('submit_review', place_id=dest.place_id) }}" method="POST" class="review-form">
+          <div class="review-form-row">
+            <label for="ratingInput">Your rating</label>
+            <div class="star-rating" id="starRating" data-selected="{{ user_review.rating if user_review else 0 }}">
+              {% for score in range(1, 6) %}
+              <button type="button" class="star-btn {% if user_review and user_review.rating >= score %}selected{% endif %}" data-value="{{ score }}" aria-label="{{ score }} star">★</button>
+              {% endfor %}
+            </div>
+            <input type="hidden" name="rating" id="ratingInput" value="{{ user_review.rating if user_review else '' }}" required>
+          </div>
+          <div class="review-form-row">
+            <label for="comment">Your comment</label>
+            <textarea id="comment" name="comment" rows="4" placeholder="Tell other travellers what you loved...">{{ user_review.comment if user_review else '' }}</textarea>
+          </div>
+          <button type="submit" class="btn-primary">{{ 'Update Review' if user_review else 'Submit Review' }}</button>
+        </form>
+        {% else %}
+        <div class="review-signin-note">
+          <p>Want to leave feedback? <a href="{{ url_for('login') }}">Login</a> or <a href="{{ url_for('register') }}">Sign up</a> to join the conversation.</p>
+        </div>
+        {% endif %}
+
+        <div class="reviews-list">
+          {% if reviews %}
+            {% for review in reviews %}
+            <div class="review-card">
+              <div class="review-card-head">
+                <div class="review-author">{{ review.email }}</div>
+                <div class="review-rating">{{ '★' * review.rating }}{{ '☆' * (5 - review.rating) }}</div>
+              </div>
+              <p class="review-comment">{{ review.comment }}</p>
+              <div class="review-meta">{{ review.created_at }}</div>
+            </div>
+            {% endfor %}
+          {% else %}
+            <div class="empty-state-sm">No traveller reviews yet. Be the first to share your experience.</div>
+          {% endif %}
+        </div>
+      </div>
+
+      {% if dest.opening_hours %}
+      <div class="detail-section">
+        <h3>Best Time to Visit</h3>
+        <p class="best-time-text">{{ dest.opening_hours }}</p>
+      </div>
+      {% endif %}
+
+      {% if dest.website or dest.phone %}
+      <div class="detail-section">
+        <h3>Contact & Links</h3>
+        <div class="contact-links">
+          {% if dest.website %}
+          <a href="{{ dest.website }}" target="_blank" class="contact-link">
+            <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M12.586 4.586a2 2 0 112.828 2.828l-3 3a2 2 0 01-2.828 0 1 1 0 00-1.414 1.414 4 4 0 005.656 0l3-3a4 4 0 00-5.656-5.656l-1.5 1.5a1 1 0 101.414 1.414l1.5-1.5zm-5 5a2 2 0 012.828 0 1 1 0 101.414-1.414 4 4 0 00-5.656 0l-3 3a4 4 0 105.656 5.656l1.5-1.5a1 1 0 10-1.414-1.414l-1.5 1.5a2 2 0 11-2.828-2.828l3-3z" clip-rule="evenodd"/></svg>
+            Official Website
+          </a>
+          {% endif %}
+          {% if dest.phone %}
+          <a href="tel:{{ dest.phone }}" class="contact-link">
+            <svg viewBox="0 0 20 20" fill="currentColor"><path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z"/></svg>
+            {{ dest.phone }}
+          </a>
+          {% endif %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- ── NEARBY PLACES ── -->
+      {% if dest.lat and dest.lng %}
+      <div class="detail-section nearby-section">
+        <h2>Nearby Places</h2>
+        <p class="nearby-subtitle">Hotels, restaurants, and essentials near {{ dest.name }}</p>
+        <div class="nearby-tabs">
+          <button class="nearby-tab active" onclick="loadNearby('lodging', this)">Hotels</button>
+          <button class="nearby-tab" onclick="loadNearby('restaurant', this)">Restaurants</button>
+          <button class="nearby-tab" onclick="loadNearby('supermarket', this)">Supermarkets</button>
+        </div>
+        <div class="nearby-grid" id="nearbyGrid">
+          <div class="nearby-loading">Loading nearby places...</div>
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- ── TRAVEL BUDDY ── -->
+      <div class="buddy-card buddy-card--inline">
+        <div class="buddy-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/>
+          </svg>
+        </div>
+        <div class="buddy-content">
+          <div class="buddy-label">Kenya Fun Fact</div>
+          <p class="buddy-text" id="buddyText">{{ fun_fact }}</p>
+        </div>
+        <button class="buddy-refresh" onclick="loadNewFact()" title="New fact">
+          <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clip-rule="evenodd"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="detail-sidebar">
+      {% if dest.rating %}
+      <div class="sidebar-widget">
+        <div class="rating-big">
+          <span class="rating-num">{{ dest.rating }}</span>
+          <div class="rating-stars">
+            {% for i in range(5) %}
+            <span class="star {% if i < dest.rating|int %}full{% elif i < dest.rating %}half{% endif %}">★</span>
+            {% endfor %}
+          </div>
+          <span class="rating-count">{{ dest.user_ratings_total or 0 }} reviews</span>
+        </div>
+        {% if dest.is_hidden_gem %}
+        <div class="gem-badge-widget">
+          This is a Hidden Gem — highly rated with very few visitors
+        </div>
+        {% endif %}
+      </div>
+      {% endif %}
+
+      {% if dest.lat and dest.lng %}
+      <div class="sidebar-widget">
+        <h3>Location</h3>
+        <div class="map-embed">
+          <iframe
+            src="https://www.openstreetmap.org/export/embed.html?bbox={{ dest.lng - 0.3 }},{{ dest.lat - 0.3 }},{{ dest.lng + 0.3 }},{{ dest.lat + 0.3 }}&layer=mapnik&marker={{ dest.lat }},{{ dest.lng }}"
+            width="100%" height="240" style="border:0;border-radius:12px;" loading="lazy">
+          </iframe>
+        </div>
+        {% if dest.address %}
+        <p class="map-address">{{ dest.address }}</p>
+        {% endif %}
+        <a href="https://www.google.com/maps/search/?api=1&query={{ dest.lat }},{{ dest.lng }}"
+           target="_blank" class="btn-outline map-link">Open in Google Maps</a>
+      </div>
+      {% endif %}
+
+      <div class="sidebar-widget">
+        <h3>Share</h3>
+        <div class="share-buttons">
+          <a href="https://twitter.com/intent/tweet?text=Discover {{ dest.name }} in Kenya!&url={{ request.url }}"
+             target="_blank" class="share-btn share-twitter">Twitter</a>
+          <a href="https://www.facebook.com/sharer/sharer.php?u={{ request.url }}"
+             target="_blank" class="share-btn share-facebook">Facebook</a>
+          <button onclick="copyLink()" class="share-btn share-copy" id="copyBtn">Copy Link</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% if related %}
+  <div class="related-section">
+    <h2>More {{ dest.category }} Destinations</h2>
+    <div class="dest-grid dest-grid--related">
+      {% for r in related %}
+      <a href="{{ url_for('destination_detail', place_id=r.place_id) }}" class="dest-card">
+        <div class="dest-card-img">
+          <img src="{{ r.image_url }}" alt="{{ r.name }}" loading="lazy"
+               onerror="this.src='https://images.unsplash.com/photo-1547471080-7cc2caa01a7e?auto=format&fit=crop&w=800&q=80'"/>
+          <div class="dest-card-badges">
+            <span class="badge badge-cat badge-{{ r.category|lower }}">{{ r.category }}</span>
+            {% if r.is_hidden_gem %}<span class="badge badge-gem">Hidden Gem</span>{% endif %}
+          </div>
+          <div class="dest-card-info">
+            <h3>{{ r.name }}</h3>
+            <p class="dest-county">
+              <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/></svg>
+              {{ r.county or r.region }}
+            </p>
+          </div>
+        </div>
+        <div class="dest-card-body">
+          <p class="dest-desc">{{ r.description[:100] ~ '...' if r.description and r.description|length > 100 else r.description }}</p>
+          <div class="dest-meta">
+            <span class="dest-best">{{ r.opening_hours or 'Year-round' }}</span>
+            <span class="dest-explore">Explore</span>
+          </div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<style>
+.star-rating {
+  display: inline-flex;
+  gap: 0.35rem;
+  margin-top: 0.5rem;
+}
+.star-btn {
+  background: transparent;
+  border: none;
+  font-size: 1.75rem;
+  cursor: pointer;
+  color: #d1d5db;
+  transition: color 0.15s ease;
+  line-height: 1;
+}
+.star-btn:hover,
+.star-btn.selected {
+  color: #f59e0b;
+}
+.star-btn:focus {
+  outline: 2px solid rgba(245, 158, 11, 0.35);
+  outline-offset: 2px;
+}
+</style>
+<script>
+const DEST_LAT = {{ dest.lat or 'null' }};
+const DEST_LNG = {{ dest.lng or 'null' }};
+
+// Load nearby on page load
+if (DEST_LAT && DEST_LNG) {
+  loadNearby('lodging', document.querySelector('.nearby-tab'));
+}
+
+async function loadNearby(type, btn) {
+  if (!DEST_LAT || !DEST_LNG) return;
+  document.querySelectorAll('.nearby-tab').forEach(t => t.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+
+  const grid = document.getElementById('nearbyGrid');
+  grid.innerHTML = '<div class="nearby-loading">Loading...</div>';
+
+  try {
+    const resp = await fetch(`/api/nearby?lat=${DEST_LAT}&lng=${DEST_LNG}&type=${type}`);
+    const data = await resp.json();
+
+    if (data.source === 'no_api_key') {
+      grid.innerHTML = `<div class="nearby-no-api">
+        <p>Add a Google Places API key to <code>.env</code> to see nearby ${type === 'lodging' ? 'hotels' : type === 'restaurant' ? 'restaurants' : 'supermarkets'}.</p>
+        <a href="https://console.cloud.google.com" target="_blank" class="btn-outline">Get API Key</a>
+      </div>`;
+      return;
+    }
+
+    if (!data.results || !data.results.length) {
+      grid.innerHTML = '<div class="nearby-empty">No places found nearby.</div>';
+      return;
+    }
+
+    grid.innerHTML = data.results.map(p => `
+      <div class="nearby-card">
+        ${p.photo_url ? `<div class="nearby-card-img" style="background-image:url('${p.photo_url}')"></div>` : '<div class="nearby-card-img nearby-card-img--placeholder"></div>'}
+        <div class="nearby-card-body">
+          <div class="nearby-card-name">${p.name}</div>
+          <div class="nearby-card-meta">
+            <span class="nearby-card-addr">${p.vicinity || ''}</span>
+            ${p.rating ? `<span class="nearby-card-rating">★ ${p.rating}</span>` : ''}
+            ${p.price_level ? `<span class="nearby-card-price">${['','Bei Ndogo','Wastani','Ghali','Anasa'][p.price_level] || ''}</span>` : ''}
+            ${p.open_now !== null && p.open_now !== undefined ? `<span class="nearby-card-open ${p.open_now ? 'open' : 'closed'}">${p.open_now ? 'Open' : 'Closed'}</span>` : ''}
+          </div>
+        </div>
+        ${p.place_id ? `<a href="https://www.google.com/maps/place/?q=place_id:${p.place_id}" target="_blank" class="nearby-card-link">View</a>` : ''}
+      </div>
+    `).join('');
+  } catch(e) {
+    grid.innerHTML = '<div class="nearby-empty">Could not load nearby places.</div>';
+  }
+}
+
+function initStarRating() {
+  const ratingInput = document.getElementById('ratingInput');
+  const starButtons = document.querySelectorAll('.star-btn');
+  if (!ratingInput || !starButtons.length) return;
+
+  const updateStars = (value) => {
+    starButtons.forEach((button) => {
+      const btnValue = Number(button.dataset.value);
+      button.classList.toggle('selected', btnValue <= value);
+    });
+    ratingInput.value = value;
+  };
+
+  starButtons.forEach((button) => {
+    button.addEventListener('click', () => {
+      const selectedValue = Number(button.dataset.value);
+      updateStars(selectedValue);
+    });
+  });
+}
+
+document.addEventListener('DOMContentLoaded', initStarRating);
+
+async function loadNewFact() {
+  const btn = document.querySelector('.buddy-refresh');
+  btn.style.transform = 'rotate(180deg)';
+  try {
+    const resp = await fetch('/api/fun-fact');
+    const data = await resp.json();
+    const el = document.getElementById('buddyText');
+    el.style.opacity = '0';
+    setTimeout(() => { el.textContent = data.fact; el.style.opacity = '1'; }, 300);
+  } catch(e) {}
+  setTimeout(() => { btn.style.transform = 'rotate(0deg)'; }, 500);
+}
+
+async function toggleFavorite(placeId, currentlyFavorite) {
+  const formData = new FormData();
+  formData.append('action', currentlyFavorite ? 'remove' : 'add');
+  try {
+    const resp = await fetch(`/favorite/${placeId}`, {
+      method: 'POST',
+      body: formData,
+      headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    });
+    const result = await resp.json();
+    if (!result.success) return;
+    const btn = document.getElementById('favoriteBtn');
+    if (result.favorite) {
+      btn.classList.add('active');
+      btn.innerHTML = '<span class="favorite-icon">♥</span> Saved to Visit List';
+      btn.setAttribute('onclick', `toggleFavorite('${placeId}', true)`);
+    } else {
+      btn.classList.remove('active');
+      btn.innerHTML = '<span class="favorite-icon">♡</span> Save to Visit List';
+      btn.setAttribute('onclick', `toggleFavorite('${placeId}', false)`);
+    }
+  } catch (e) {
+    console.error('Favorite action failed', e);
+  }
+}
+
+function copyLink() {
+  navigator.clipboard.writeText(window.location.href);
+  const btn = document.getElementById('copyBtn');
+  btn.textContent = 'Copied!';
+  setTimeout(() => { btn.textContent = 'Copy Link'; }, 2000);
+}
+</script>
+{% endblock %}

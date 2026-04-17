@@ -1,0 +1,358 @@
+{% extends "base.html" %}
+{% block title %}Tembea Kenya — Explore the Magic of Kenya{% endblock %}
+
+{% block content %}
+
+<!-- ── HERO ── -->
+<section class="hero">
+  <div class="hero-bg-dots"></div>
+  <div class="hero-left">
+    <div class="hero-badge">
+      <svg viewBox="0 0 32 32" fill="none" width="14" height="14">
+        <circle cx="16" cy="16" r="14" stroke="#C8890A" stroke-width="1.5"/>
+        <path d="M16 7 C11 12 9 17 12.5 21 C14 23 16 24 16 24 C16 24 18 23 19.5 21 C23 17 21 12 16 7Z" fill="#C8890A"/>
+        <circle cx="16" cy="16" r="2.5" fill="white"/>
+      </svg>
+      Discover Kenya's Hidden Gems
+    </div>
+    <h1 class="hero-title">
+      Explore the Magic of
+      <span class="hero-title-kenya">Kenya</span>
+    </h1>
+    <p class="hero-subtitle">
+      From the savannas of Maasai Mara to pristine coastal beaches,
+      discover iconic landmarks and hidden treasures across Kenya's 47 counties.
+    </p>
+    <div class="hero-actions">
+      <a href="{{ url_for('explore_map') }}" class="btn-primary">
+        <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M12 1.586l-4 4-1.293-1.293A1 1 0 005 5v12a1 1 0 001.707.707L10 14.414l4.293 4.293A1 1 0 0016 18V6a1 1 0 00-.707-.707L12 1.586z" clip-rule="evenodd"/></svg>
+        Explore Map
+      </a>
+      <a href="{{ url_for('discover') }}" class="btn-secondary">All Destinations</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat">
+        <span class="stat-num">{{ total_dest }}+</span>
+        <span class="stat-label">Destinations</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">{{ hidden_gems_count }}</span>
+        <span class="stat-label">Hidden Gems</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">47</span>
+        <span class="stat-label">Counties</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- HERO RIGHT — full slideshow fills the space -->
+  <div class="hero-right">
+    <div class="hero-img-wrap" id="heroWrap">
+
+      <!-- Slideshow panels — each is a background-image div -->
+      <div class="hero-slideshow">
+        <!-- Maasai Mara wildebeest migration -->
+        <div class="slide active" style="background-image:url('https://images.unsplash.com/photo-1547471080-7cc2caa01a7e?w=1000&auto=format&fit=crop&q=85')"></div>
+        <!-- Samburu – elephant at waterhole -->
+        <div class="slide" style="background-image:url('https://images.unsplash.com/photo-1504173010664-32509aeebb62?w=1000&auto=format&fit=crop&q=85')"></div>
+        <!-- Diani Beach turquoise water -->
+        <div class="slide" style="background-image:url('https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=1000&auto=format&fit=crop&q=85')"></div>
+        <!-- Mount Kenya snow peak -->
+        <div class="slide" style="background-image:url('https://images.unsplash.com/photo-1580674684081-7617fbf3d745?w=1000&auto=format&fit=crop&q=85')"></div>
+        <!-- Tsavo red elephants at sunset -->
+        <div class="slide" style="background-image:url('https://images.unsplash.com/photo-1516426122078-c23e76319801?w=1000&auto=format&fit=crop&q=85')"></div>
+        <!-- Lake Nakuru flamingos -->
+        <div class="slide" style="background-image:url('https://images.unsplash.com/photo-1501630834273-4b5604d2ee31?w=1000&auto=format&fit=crop&q=85')"></div>
+      </div>
+
+      <!-- Dark gradient at bottom of image for text legibility -->
+      <div class="slide-overlay"></div>
+
+      <!-- Caption bottom-left -->
+      <div class="slide-caption-wrap">
+        <div class="slide-caption active">Maasai Mara — Great Migration</div>
+        <div class="slide-caption">Samburu — Elephant Waterhole</div>
+        <div class="slide-caption">Diani Beach — Crystal Coast</div>
+        <div class="slide-caption">Mount Kenya — Alpine Summit</div>
+        <div class="slide-caption">Tsavo — Red Elephant Plains</div>
+        <div class="slide-caption">Lake Nakuru — Flamingo Shores</div>
+      </div>
+
+      <!-- Dot navigation bottom-right -->
+      <div class="slide-dots">
+        <button class="slide-dot active" onclick="goSlide(0,this)" aria-label="Slide 1"></button>
+        <button class="slide-dot" onclick="goSlide(1,this)" aria-label="Slide 2"></button>
+        <button class="slide-dot" onclick="goSlide(2,this)" aria-label="Slide 3"></button>
+        <button class="slide-dot" onclick="goSlide(3,this)" aria-label="Slide 4"></button>
+        <button class="slide-dot" onclick="goSlide(4,this)" aria-label="Slide 5"></button>
+        <button class="slide-dot" onclick="goSlide(5,this)" aria-label="Slide 6"></button>
+      </div>
+
+    </div>
+
+    <!-- Floating badges at the edge of the image, outside img-wrap -->
+    {% set safari_count = cat_counts|selectattr('category','equalto','Safari')|list %}
+    {% if safari_count %}
+    <a href="{{ url_for('discover', category='Safari') }}" class="float-badge float-badge--top">
+      <div class="float-badge-img" style="background:url('https://images.unsplash.com/photo-1516426122078-c23e76319801?w=80&auto=format&fit=crop&q=80') center/cover"></div>
+      <div>
+        <div class="float-badge-title">Safari</div>
+        <div class="float-badge-sub">{{ safari_count[0].cnt }} Destinations</div>
+      </div>
+    </a>
+    {% endif %}
+
+    {% set beach_count = cat_counts|selectattr('category','equalto','Beach')|list %}
+    {% if beach_count %}
+    <a href="{{ url_for('discover', category='Beach') }}" class="float-badge float-badge--bottom">
+      <div class="float-badge-img" style="background:url('https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=80&auto=format&fit=crop&q=80') center/cover"></div>
+      <div>
+        <div class="float-badge-title">Beach</div>
+        <div class="float-badge-sub">{{ beach_count[0].cnt }} Destinations</div>
+      </div>
+    </a>
+    {% endif %}
+  </div>
+</section>
+
+<!-- ── TRAVEL BUDDY ── -->
+<section class="buddy-section">
+  <div class="buddy-card" id="buddyCard">
+    <div class="buddy-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/>
+      </svg>
+    </div>
+    <div class="buddy-content">
+      <div class="buddy-label">Kenya Fun Fact — Your Travel Buddy</div>
+      <p class="buddy-text" id="buddyText">{{ fun_fact }}</p>
+    </div>
+    <button class="buddy-refresh" onclick="loadNewFact()" title="New fact">
+      <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clip-rule="evenodd"/></svg>
+    </button>
+  </div>
+</section>
+
+<!-- ── VIBE FILTERS ── -->
+<section class="vibes-section">
+  <div class="section-header-split">
+    <h2>What's Your Vibe?</h2>
+    <p>Choose your adventure style and we'll find the perfect Kenya experience for you.</p>
+  </div>
+  <div class="vibe-cards">
+    <a href="{{ url_for('discover', vibe='Safari') }}" class="vibe-card">
+      <!-- Lions at golden hour, Maasai Mara -->
+      <div class="vibe-img" style="background-image:url('https://images.unsplash.com/photo-1516426122078-c23e76319801?w=700&auto=format&fit=crop&q=80')"></div>
+      <div class="vibe-overlay"></div>
+      <div class="vibe-content"><h3>Safari</h3><p>Wildlife & Nature</p></div>
+    </a>
+    <a href="{{ url_for('discover', vibe='Adventure') }}" class="vibe-card">
+      <!-- Hikers on Mount Kenya ridge -->
+      <div class="vibe-img" style="background-image:url('https://images.unsplash.com/photo-1580674684081-7617fbf3d745?w=700&auto=format&fit=crop&q=80')"></div>
+      <div class="vibe-overlay"></div>
+      <div class="vibe-content"><h3>Adventure</h3><p>Trails & Thrills</p></div>
+    </a>
+    <a href="{{ url_for('discover', vibe='Serene') }}" class="vibe-card">
+      <!-- Diani crystal water palm beach -->
+      <div class="vibe-img" style="background-image:url('https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=700&auto=format&fit=crop&q=80')"></div>
+      <div class="vibe-overlay"></div>
+      <div class="vibe-content"><h3>Serene</h3><p>Beaches & Lakes</p></div>
+    </a>
+    <a href="{{ url_for('discover', vibe='Cultural') }}" class="vibe-card">
+      <!-- Maasai warrior traditional dress -->
+      <div class="vibe-img" style="background-image:url('https://images.unsplash.com/photo-1489392191049-fc10c97e64b6?w=700&auto=format&fit=crop&q=80')"></div>
+      <div class="vibe-overlay"></div>
+      <div class="vibe-content"><h3>Cultural</h3><p>Heritage & History</p></div>
+    </a>
+    <a href="{{ url_for('discover', vibe='Family') }}" class="vibe-card">
+      <!-- Giraffe feeding family experience -->
+      <div class="vibe-img" style="background-image:url('https://images.unsplash.com/photo-1534177616098-4a21bb4c7dd7?w=700&auto=format&fit=crop&q=80')"></div>
+      <div class="vibe-overlay"></div>
+      <div class="vibe-content"><h3>Friends &amp; Family</h3><p>Fun for Everyone</p></div>
+    </a>
+  </div>
+</section>
+
+<!-- ── SEARCH ── -->
+<section class="search-section">
+  <div class="search-box-wrap">
+    <h2>Find Your Perfect Destination</h2>
+    <form class="search-form" action="{{ url_for('discover') }}" method="get">
+      <div class="search-row">
+        <div class="search-field">
+          <label>Region</label>
+          <select name="region">
+            <option value="">All Regions</option>
+            {% for r in regions %}
+            <option value="{{ r }}">{{ r }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="search-field">
+          <label>Category</label>
+          <select name="category">
+            <option value="">All Categories</option>
+            {% for cat in ['Safari','Beach','Mountain','Lake','Adventure','Cultural'] %}
+            <option value="{{ cat }}">{{ cat }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="search-field">
+          <label>Budget</label>
+          <select name="budget">
+            <option value="">Any Budget</option>
+            <option value="Budget">Bei Ndogo — Chini ya Ksh 3,000</option>
+            <option value="Mid-Range">Wastani — Ksh 3,000–8,000</option>
+            <option value="Luxury">Anasa — Ksh 8,000+</option>
+          </select>
+        </div>
+        <button type="submit" class="btn-primary search-btn">
+          <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"/></svg>
+          Search
+        </button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<!-- ── FEATURED DESTINATIONS ── -->
+<section class="destinations-section">
+  <div class="section-header">
+    <div>
+      <h2>Discover Destinations</h2>
+      <p>Explore Kenya's most breathtaking locations, from iconic safari parks to hidden coastal gems.</p>
+    </div>
+    <a href="{{ url_for('discover') }}" class="section-link">View all</a>
+  </div>
+
+  <div class="category-filters">
+    <a href="{{ url_for('discover') }}" class="cat-pill active">All</a>
+    {% for cat in ['Safari','Beach','Mountain','Lake','Adventure','Cultural'] %}
+    <a href="{{ url_for('discover', category=cat) }}" class="cat-pill">{{ cat }}</a>
+    {% endfor %}
+  </div>
+
+  <p class="showing-count">Showing {{ featured|length }} destinations</p>
+
+  <div class="dest-grid">
+    {% for dest in featured %}
+    <a href="{{ url_for('destination_detail', place_id=dest.place_id) }}" class="dest-card">
+      <div class="dest-card-img">
+        <img src="{{ dest.image_url }}" alt="{{ dest.name }}" loading="lazy"
+             onerror="this.src='https://images.unsplash.com/photo-1547471080-7cc2caa01a7e?w=800&auto=format&fit=crop&q=80'"/>
+        <!-- TOP-LEFT: category + rating + budget -->
+        <div class="card-top-left">
+          <span class="badge badge-cat badge-{{ dest.category|lower }}">{{ dest.category }}</span>
+          {% if dest.rating %}
+          <span class="dest-rating-chip">
+            <svg viewBox="0 0 20 20" fill="currentColor" width="9" height="9"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            {{ dest.rating_str }}
+          </span>
+          {% endif %}
+          {% if dest.price_label %}
+          <span class="dest-budget-chip">{{ dest.price_label }}</span>
+          {% endif %}
+        </div>
+        <!-- TOP-RIGHT: Hidden Gem only -->
+        {% if dest.is_hidden_gem %}
+        <div class="card-top-right">
+          <span class="badge badge-gem">Hidden Gem</span>
+        </div>
+        {% endif %}
+        <div class="dest-card-info">
+          <h3>{{ dest.name }}</h3>
+          <p class="dest-county">
+            <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/></svg>
+            {{ dest.county or dest.region }}
+          </p>
+        </div>
+      </div>
+      <div class="dest-card-body">
+        <p class="dest-desc">{{ dest.description[:110] ~ '...' if dest.description and dest.description|length > 110 else dest.description }}</p>
+        <div class="dest-meta">
+          <span class="dest-best">{{ dest.opening_hours or 'Year-round' }}</span>
+          <span class="dest-explore">Explore</span>
+        </div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- ── HIDDEN GEMS CALLOUT — cream palette, no dark green ── -->
+<section class="gems-callout">
+  <div class="gems-callout-inner">
+    <div class="gems-callout-text">
+      <span class="gems-eyebrow">Exclusive Feature</span>
+      <h2>Discover Hidden Gems</h2>
+      <p>Our algorithm surfaces places with fewer than 400 reviews but ratings above 4.2 — spots beloved by locals but yet to be discovered by the world.</p>
+      <a href="{{ url_for('discover') }}?hidden_gems=1" class="btn-primary">Find Hidden Gems</a>
+    </div>
+    <div class="gems-callout-visual">
+      <div class="gem-stat">
+        <span class="gem-num">&lt;400</span>
+        <span class="gem-label">Reviews</span>
+      </div>
+      <div class="gem-connector">+</div>
+      <div class="gem-stat">
+        <span class="gem-num">&gt;4.2</span>
+        <span class="gem-label">Rating</span>
+      </div>
+      <div class="gem-connector">=</div>
+      <div class="gem-stat gem-stat--result">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="gem-icon-svg">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.362 5.214A8.252 8.252 0 0112 21 8.25 8.25 0 016.038 7.048 8.287 8.287 0 009 9.6a8.983 8.983 0 013.361-6.867 8.21 8.21 0 003 2.48z"/>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 18a3.75 3.75 0 00.495-7.467 5.99 5.99 0 00-1.925 3.546 5.974 5.974 0 01-2.133-1A3.75 3.75 0 0012 18z"/>
+        </svg>
+        <span class="gem-label">Hidden Gem</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// ── HERO SLIDESHOW ──────────────────────────────
+let cur = 0;
+const slides = document.querySelectorAll('.slide');
+const dots   = document.querySelectorAll('.slide-dot');
+const caps   = document.querySelectorAll('.slide-caption');
+
+function goSlide(n, btn) {
+  slides[cur].classList.remove('active');
+  dots[cur].classList.remove('active');
+  caps[cur].classList.remove('active');
+  cur = n;
+  slides[cur].classList.add('active');
+  dots[cur].classList.add('active');
+  caps[cur].classList.add('active');
+}
+
+let timer = setInterval(() => goSlide((cur + 1) % slides.length), 4800);
+
+const wrap = document.getElementById('heroWrap');
+if (wrap) {
+  wrap.addEventListener('mouseenter', () => clearInterval(timer));
+  wrap.addEventListener('mouseleave', () => { timer = setInterval(() => goSlide((cur + 1) % slides.length), 4800); });
+}
+
+// ── FUN FACT ────────────────────────────────────
+async function loadNewFact() {
+  const btn = document.querySelector('.buddy-refresh');
+  btn.style.transform = 'rotate(180deg)';
+  btn.style.transition = 'transform 0.45s ease';
+  try {
+    const r = await fetch('/api/fun-fact');
+    const d = await r.json();
+    const el = document.getElementById('buddyText');
+    el.style.opacity = '0';
+    el.style.transition = 'opacity 0.3s';
+    setTimeout(() => { el.textContent = d.fact; el.style.opacity = '1'; }, 320);
+  } catch(e) {}
+  setTimeout(() => { btn.style.transform = 'rotate(0deg)'; }, 550);
+}
+</script>
+{% endblock %}

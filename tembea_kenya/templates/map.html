@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+{% block title %}Interactive Map — Tembea Kenya{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<style>
+#kenya-map { height: calc(100vh - 68px - 56px); width: 100%; }
+.map-page { display: flex; flex-direction: column; height: calc(100vh - 68px); }
+.map-controls {
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  z-index: 10;
+}
+.map-controls-label { font-size: 0.78rem; font-weight: 600; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.05em; margin-right: 4px; }
+.map-pill {
+  padding: 6px 14px;
+  border-radius: 50px;
+  border: 1.5px solid var(--border);
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-mid);
+  background: var(--white);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.map-pill:hover { border-color: var(--amber); color: var(--amber); }
+.map-pill.active { background: var(--amber); color: white; border-color: var(--amber); }
+.map-pill.pill-gem { border-color: var(--text-light); }
+.map-pill.pill-gem.active { background: var(--brown); border-color: var(--brown); color: white; }
+.map-count { margin-left: auto; font-size: 0.8rem; color: var(--text-light); }
+
+/* Leaflet popup overrides */
+.leaflet-popup-content-wrapper {
+  border-radius: 14px !important;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.15) !important;
+  border: none !important;
+  padding: 0 !important;
+  overflow: hidden;
+}
+.leaflet-popup-content { margin: 0 !important; width: 260px !important; }
+.leaflet-popup-tip-container { display: none; }
+.map-popup { font-family: 'Inter', sans-serif; }
+.map-popup-img { width: 100%; height: 140px; object-fit: cover; display: block; }
+.map-popup-img-placeholder { width: 100%; height: 140px; background: var(--cream-dark); display: flex; align-items: center; justify-content: center; }
+.map-popup-body { padding: 14px 16px; }
+.map-popup-badges { display: flex; gap: 5px; margin-bottom: 8px; flex-wrap: wrap; }
+.map-popup-name { font-family: 'Playfair Display', serif; font-size: 1.05rem; font-weight: 700; color: var(--brown); margin-bottom: 4px; line-height: 1.2; }
+.map-popup-loc { font-size: 0.75rem; color: var(--text-light); margin-bottom: 6px; display: flex; align-items: center; gap: 3px; }
+.map-popup-desc { font-size: 0.78rem; color: var(--text-mid); line-height: 1.5; margin-bottom: 10px; }
+.map-popup-footer { display: flex; justify-content: space-between; align-items: center; }
+.map-popup-rating { font-size: 0.82rem; color: var(--amber); font-weight: 600; }
+.map-popup-link { font-size: 0.78rem; font-weight: 600; color: var(--amber); text-decoration: none; padding: 5px 12px; border-radius: 50px; background: var(--amber-light); }
+.map-popup-link:hover { background: var(--amber); color: white; }
+
+/* Custom map markers */
+.custom-marker { width: 32px; height: 32px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="map-page">
+  <div class="map-controls">
+    <span class="map-controls-label">Filter</span>
+    <button class="map-pill active" onclick="filterMap('all', this)">All</button>
+    <button class="map-pill" onclick="filterMap('Safari', this)">Safari</button>
+    <button class="map-pill" onclick="filterMap('Beach', this)">Beach</button>
+    <button class="map-pill" onclick="filterMap('Mountain', this)">Mountain</button>
+    <button class="map-pill" onclick="filterMap('Lake', this)">Lake</button>
+    <button class="map-pill" onclick="filterMap('Adventure', this)">Adventure</button>
+    <button class="map-pill" onclick="filterMap('Cultural', this)">Cultural</button>
+    <button class="map-pill pill-gem" onclick="filterMap('gem', this)">Hidden Gems</button>
+    <span class="map-count" id="mapCount"></span>
+  </div>
+  <div id="kenya-map"></div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const ALL_DESTINATIONS = {{ destinations_json | safe }};
+
+// Category colors for markers
+const CAT_COLORS = {
+  'Safari':    '#D4700A',
+  'Beach':     '#0891B2',
+  'Mountain':  '#4A7C2F',
+  'Lake':      '#0284C7',
+  'Adventure': '#7C3AED',
+  'Cultural':  '#B45309',
+};
+
+function makeSvgIcon(color, isGem) {
+  const svg = `<svg viewBox="0 0 24 32" xmlns="http://www.w3.org/2000/svg">
+    <path d="M12 0C5.37 0 0 5.37 0 12c0 9 12 20 12 20S24 21 24 12C24 5.37 18.63 0 12 0z" fill="${color}" stroke="white" stroke-width="1.5"/>
+    ${isGem
+      ? `<path d="M12 7l1.5 3h3l-2.5 2 1 3L12 13.5 9 15l1-3L7.5 10h3z" fill="white" opacity="0.9"/>`
+      : `<circle cx="12" cy="12" r="4" fill="white" opacity="0.9"/>`
+    }
+  </svg>`;
+  return L.divIcon({
+    html: svg,
+    className: '',
+    iconSize: [24, 32],
+    iconAnchor: [12, 32],
+    popupAnchor: [0, -34],
+  });
+}
+
+// Init map centred on Kenya
+const map = L.map('kenya-map', {
+  center: [0.0236, 37.9062],
+  zoom: 7,
+  zoomControl: true,
+});
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution: '© OpenStreetMap contributors',
+  maxZoom: 18,
+}).addTo(map);
+
+// Build markers
+let allMarkers = [];
+let layerGroups = {};
+
+ALL_DESTINATIONS.forEach(d => {
+  if (!d.lat || !d.lng) return;
+  const color = CAT_COLORS[d.category] || '#C8890A';
+  const icon = makeSvgIcon(color, d.is_hidden_gem);
+
+  const marker = L.marker([d.lat, d.lng], { icon });
+
+  const imgSrc = getCatImage(d.category, d.name);
+  const gemBadge = d.is_hidden_gem ? `<span style="background:#1B4332;color:white;padding:2px 8px;border-radius:50px;font-size:0.68rem;font-weight:600;">Hidden Gem</span>` : '';
+  const catColor = CAT_COLORS[d.category] || '#C8890A';
+
+  marker.bindPopup(`
+    <div class="map-popup">
+      <img src="${imgSrc}" alt="${d.name}" class="map-popup-img"
+           onerror="this.src='https://images.unsplash.com/photo-1547471080-7cc2caa01a7e?auto=format&fit=crop&w=400&q=60'"/>
+      <div class="map-popup-body">
+        <div class="map-popup-badges">
+          <span style="background:${catColor};color:white;padding:2px 9px;border-radius:50px;font-size:0.68rem;font-weight:600;">${d.category}</span>
+          ${gemBadge}
+        </div>
+        <div class="map-popup-name">${d.name}</div>
+        <div class="map-popup-loc">
+          <svg viewBox="0 0 20 20" fill="${catColor}" width="10" height="10"><path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/></svg>
+          ${d.county || 'Kenya'}
+        </div>
+        ${d.description ? `<div class="map-popup-desc">${d.description.substring(0, 90)}...</div>` : ''}
+        <div class="map-popup-footer">
+          ${d.rating ? `<span class="map-popup-rating">★ ${d.rating} (${d.user_ratings_total || 0})</span>` : '<span></span>'}
+          <a href="/destination/${d.place_id}" class="map-popup-link">View details</a>
+        </div>
+      </div>
+    </div>
+  `, { maxWidth: 280 });
+
+  allMarkers.push({ marker, category: d.category, isGem: d.is_hidden_gem });
+  marker.addTo(map);
+});
+
+updateCount(allMarkers.length);
+
+function filterMap(filter, btn) {
+  document.querySelectorAll('.map-pill').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+
+  let shown = 0;
+  allMarkers.forEach(({ marker, category, isGem }) => {
+    let show = false;
+    if (filter === 'all') show = true;
+    else if (filter === 'gem') show = isGem;
+    else show = category === filter;
+
+    if (show) { marker.addTo(map); shown++; }
+    else { map.removeLayer(marker); }
+  });
+  updateCount(shown);
+}
+
+function updateCount(n) {
+  document.getElementById('mapCount').textContent = `${n} destination${n !== 1 ? 's' : ''} shown`;
+}
+
+// Fallback images per category
+function getCatImage(cat, name) {
+  const imgs = {
+    'Safari': 'photo-1547471080-7cc2caa01a7e',
+    'Beach': 'photo-1506953823976-52e1fdc0149a',
+    'Mountain': 'photo-1464822759023-fed622ff2c3b',
+    'Lake': 'photo-1501630834273-4b5604d2ee31',
+    'Adventure': 'photo-1551632811-561732d1e306',
+    'Cultural': 'photo-1578662996442-48f60103fc96',
+  };
+  const id = imgs[cat] || imgs['Safari'];
+  return `https://images.unsplash.com/${id}?auto=format&fit=crop&w=400&q=60`;
+}
+</script>
+{% endblock %}

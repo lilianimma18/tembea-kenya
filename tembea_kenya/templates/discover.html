@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% block title %}Discover Destinations — Tembea Kenya{% endblock %}
+
+{% block content %}
+<div class="discover-page">
+  <div class="discover-header">
+    <h1>Discover Destinations</h1>
+    <p>Explore Kenya's most breathtaking locations, from iconic safari parks to hidden coastal gems.</p>
+  </div>
+
+  <!-- Category + Vibe pills -->
+  <div class="discover-filters">
+    <div class="cat-pills-row">
+      <a href="{{ url_for('discover') }}" class="cat-pill {% if not active_category and not active_vibe and not hidden_gems %}active{% endif %}">All</a>
+      {% for cat in ['Safari','Beach','Mountain','Lake','Adventure','Cultural'] %}
+      <a href="{{ url_for('discover', category=cat) }}"
+         class="cat-pill {% if active_category==cat %}active{% endif %}">{{ cat }}</a>
+      {% endfor %}
+      <a href="{{ url_for('discover') }}?hidden_gems=1"
+         class="cat-pill cat-pill--gem {% if hidden_gems=='1' %}active{% endif %}">
+        <svg viewBox="0 0 20 20" fill="currentColor" width="12" height="12"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+        Hidden Gems
+      </a>
+    </div>
+
+    <div class="search-input-wrap">
+      <form action="{{ url_for('discover') }}" method="get" class="discover-search-form">
+        <svg class="search-icon" viewBox="0 0 20 20" fill="currentColor">
+          <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"/>
+        </svg>
+        {% if active_category %}<input type="hidden" name="category" value="{{ active_category }}"/>{% endif %}
+        {% if active_vibe %}<input type="hidden" name="vibe" value="{{ active_vibe }}"/>{% endif %}
+        {% if hidden_gems %}<input type="hidden" name="hidden_gems" value="{{ hidden_gems }}"/>{% endif %}
+        <input type="text" name="q" value="{{ search_q }}" placeholder="Search destinations, regions..."/>
+      </form>
+    </div>
+  </div>
+
+  <!-- Vibe + Budget secondary row -->
+  <div class="filter-row-secondary">
+    <form method="get" action="{{ url_for('discover') }}" class="filter-inline-form">
+      {% if active_category %}<input type="hidden" name="category" value="{{ active_category }}"/>{% endif %}
+      {% if hidden_gems %}<input type="hidden" name="hidden_gems" value="{{ hidden_gems }}"/>{% endif %}
+      {% if search_q %}<input type="hidden" name="q" value="{{ search_q }}"/>{% endif %}
+
+      <select name="vibe" onchange="this.form.submit()" class="filter-select">
+        <option value="">Any Vibe</option>
+        <option value="Safari" {% if active_vibe=='Safari' %}selected{% endif %}>Safari</option>
+        <option value="Adventure" {% if active_vibe=='Adventure' %}selected{% endif %}>Adventure</option>
+        <option value="Serene" {% if active_vibe=='Serene' %}selected{% endif %}>Serene</option>
+        <option value="Cultural" {% if active_vibe=='Cultural' %}selected{% endif %}>Cultural</option>
+        <option value="Family" {% if active_vibe=='Family' %}selected{% endif %}>Friends &amp; Family</option>
+      </select>
+
+      <select name="region" onchange="this.form.submit()" class="filter-select">
+        <option value="">All Regions</option>
+        {% for r in regions %}
+        <option value="{{ r }}" {% if region==r %}selected{% endif %}>{{ r }}</option>
+        {% endfor %}
+      </select>
+
+      <select name="budget" onchange="this.form.submit()" class="filter-select">
+        <option value="">Any Budget</option>
+        <option value="Budget" {% if budget=='Budget' %}selected{% endif %}>Bei Ndogo — Chini ya Ksh 3,000</option>
+        <option value="Mid-Range" {% if budget=='Mid-Range' %}selected{% endif %}>Wastani — Ksh 3,000–8,000</option>
+        <option value="Luxury" {% if budget=='Luxury' %}selected{% endif %}>Anasa — Ksh 8,000+</option>
+      </select>
+    </form>
+
+    <div class="filter-chips">
+      {% if active_vibe %}
+      <span class="filter-chip active-chip">
+        Vibe: {{ active_vibe }}
+        <a href="{{ url_for('discover', category=active_category, region=region, budget=budget, hidden_gems=hidden_gems) }}" class="chip-remove">×</a>
+      </span>
+      {% endif %}
+      {% if region %}
+      <span class="filter-chip active-chip">
+        {{ region }}
+        <a href="{{ url_for('discover', category=active_category, vibe=active_vibe, budget=budget, hidden_gems=hidden_gems) }}" class="chip-remove">×</a>
+      </span>
+      {% endif %}
+      {% if budget %}
+      <span class="filter-chip active-chip">
+        {{ budget }}
+        <a href="{{ url_for('discover', category=active_category, vibe=active_vibe, region=region, hidden_gems=hidden_gems) }}" class="chip-remove">×</a>
+      </span>
+      {% endif %}
+    </div>
+
+    <span class="showing-count">{{ total }} destination{{ 's' if total != 1 }}</span>
+  </div>
+
+  {% if destinations %}
+  <div class="dest-grid">
+    {% for dest in destinations %}
+    <a href="{{ url_for('destination_detail', place_id=dest.place_id) }}" class="dest-card">
+      <div class="dest-card-img">
+        <img src="{{ dest.image_url }}" alt="{{ dest.name }}" loading="lazy"
+             onerror="this.src='https://images.unsplash.com/photo-1547471080-7cc2caa01a7e?w=800&auto=format&fit=crop&q=80'"/>
+
+        <!-- TOP-LEFT: rating + budget stacked -->
+        <div class="card-top-left">
+          {% if dest.rating %}
+          <span class="dest-rating-chip">
+            <svg viewBox="0 0 20 20" fill="currentColor" width="9" height="9"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            {{ dest.rating_str }}
+          </span>
+          {% endif %}
+          {% if dest.price_label %}
+          <span class="dest-budget-chip">{{ dest.price_label }}</span>
+          {% endif %}
+        </div>
+
+        <!-- TOP-RIGHT: Hidden Gem badge only -->
+        {% if dest.is_hidden_gem %}
+        <div class="card-top-right">
+          <span class="badge badge-gem">Hidden Gem</span>
+        </div>
+        {% endif %}
+
+        <!-- BOTTOM: name + location -->
+        <div class="dest-card-info">
+          <h3>{{ dest.name }}</h3>
+          <p class="dest-county">
+            <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/></svg>
+            {{ dest.county or dest.region }}
+          </p>
+        </div>
+      </div>
+      <div class="dest-card-body">
+        <p class="dest-desc">{{ dest.description[:105] ~ '...' if dest.description and dest.description|length > 105 else dest.description }}</p>
+        <div class="dest-meta">
+          <span class="dest-best">{{ dest.opening_hours or 'Year-round' }}</span>
+          <span class="dest-explore">Explore →</span>
+        </div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 15.803M10.5 7.5v6m3-3h-6"/>
+      </svg>
+    </div>
+    <h3>No destinations found</h3>
+    <p>Try adjusting your filters or <a href="{{ url_for('discover') }}">view all destinations</a>.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,376 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — Tembea Kenya{% endblock %}
+
+{% block content %}
+<div class="admin-page">
+  <div class="admin-header">
+    <div>
+      <h1>Admin Control Center</h1>
+      <p class="admin-intro">Operational dashboard for system administrators. Monitor user activity, manage accounts, and review destination performance with audit-ready controls.</p>
+      <div class="admin-meta">
+        <span>Access Level: Super Admin</span>
+        <span>Mode: Live Monitoring</span>
+        <span>Report ID: ADM-2026</span>
+      </div>
+    </div>
+    <div class="admin-actions">
+      <span class="admin-pill">Secure access enforced</span>
+      <span class="admin-pill">Real-time analytics</span>
+    </div>
+  </div>
+
+  <div class="admin-stats">
+    <div class="admin-stat-card">
+      <div class="admin-stat-icon-wrap">
+        <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/></svg>
+      </div>
+      <div class="admin-stat-num">{{ stats.total_destinations }}</div>
+      <div class="admin-stat-label">Total Destinations</div>
+    </div>
+    <div class="admin-stat-card admin-stat-card--gem">
+      <div class="admin-stat-icon-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.362 5.214A8.252 8.252 0 0112 21 8.25 8.25 0 016.038 7.048 8.287 8.287 0 009 9.6a8.983 8.983 0 013.361-6.867 8.21 8.21 0 003 2.48z"/>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 18a3.75 3.75 0 00.495-7.467 5.99 5.99 0 00-1.925 3.546 5.974 5.974 0 01-2.133-1A3.75 3.75 0 0012 18z"/>
+        </svg>
+      </div>
+      <div class="admin-stat-num">{{ stats.hidden_gems }}</div>
+      <div class="admin-stat-label">Hidden Gems</div>
+    </div>
+    <div class="admin-stat-card">
+      <div class="admin-stat-icon-wrap">
+        <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"/></svg>
+      </div>
+      <div class="admin-stat-num">{{ stats.total_searches }}</div>
+      <div class="admin-stat-label">Total Searches</div>
+    </div>
+    <div class="admin-stat-card">
+      <div class="admin-stat-icon-wrap">
+        <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M6.672 1.911a1 1 0 10-1.932.518l.259.966a1 1 0 001.932-.518l-.26-.966zM2.429 4.74a1 1 0 10-.517 1.932l.966.259a1 1 0 00.517-1.932l-.966-.26zm8.814-.569a1 1 0 00-1.415-1.414l-.707.707a1 1 0 101.415 1.415l.707-.708zm-7.071 7.072l.707-.707A1 1 0 003.465 9.12l-.708.707a1 1 0 001.415 1.415zm3.2-5.171a1 1 0 00-1.3 1.3l4 10a1 1 0 001.823.075l1.38-2.759 3.018 3.02a1 1 0 001.414-1.415l-3.019-3.02 2.76-1.379a1 1 0 00-.076-1.822l-10-4z" clip-rule="evenodd"/></svg>
+      </div>
+      <div class="admin-stat-num">{{ stats.total_clicks }}</div>
+      <div class="admin-stat-label">Destination Clicks</div>
+    </div>
+  </div>
+
+  <div class="admin-grid">
+
+    <div class="admin-panel admin-panel--wide">
+      <div class="panel-header">
+        <h2>Trending Hidden Gems</h2>
+        <span class="panel-sub">Ranked by user clicks</span>
+      </div>
+      {% if trending %}
+      <div class="admin-dest-list">
+        {% for dest in trending %}
+        <a href="{{ url_for('destination_detail', place_id=dest.place_id) }}" class="admin-dest-row">
+          <div class="admin-dest-img">
+            <img src="{{ dest.image_url }}" alt="{{ dest.name }}" loading="lazy"
+                 onerror="this.src='https://images.unsplash.com/photo-1547471080-7cc2caa01a7e?auto=format&fit=crop&w=100&q=60'"/>
+          </div>
+          <div class="admin-dest-info">
+            <div class="admin-dest-name">{{ dest.name }}</div>
+            <div class="admin-dest-meta">
+              <span class="badge badge-cat badge-{{ dest.category|lower }}">{{ dest.category }}</span>
+              <span class="badge badge-gem">Hidden Gem</span>
+              <span class="admin-dest-loc">{{ dest.county or dest.region }}</span>
+            </div>
+          </div>
+          <div class="admin-dest-stats">
+            <div class="admin-stat-pill">{{ dest.rating or '—' }} rating</div>
+            <div class="admin-stat-pill">{{ dest.user_ratings_total or 0 }} reviews</div>
+            <div class="admin-stat-pill admin-stat-pill--clicks">{{ dest.click_count or 0 }} clicks</div>
+          </div>
+        </a>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-state-sm">No hidden gems clicked yet.</div>
+      {% endif %}
+    </div>
+
+    <div class="admin-panel">
+      <div class="panel-header">
+        <h2>Category Breakdown</h2>
+      </div>
+      <div class="cat-breakdown">
+        {% for cat in cat_stats %}
+        <div class="cat-row">
+          <div class="cat-row-info">
+            <span class="badge badge-cat badge-{{ cat.category|lower }}">{{ cat.category }}</span>
+            <div class="cat-bar-wrap">
+              <div class="cat-bar" style="width: {{ (cat.total / stats.total_destinations * 100)|int }}%"></div>
+            </div>
+          </div>
+          <div class="cat-row-stats">
+            <span>{{ cat.total }}</span>
+            <span class="gem-count">{{ cat.gems or 0 }} gems</span>
+            <span>{{ cat.avg_rating or '—' }}</span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="admin-panel admin-panel--wide">
+      <div class="panel-header">
+        <h2>All Hidden Gems</h2>
+        <span class="panel-sub">Rating &gt; 4.2 | Reviews &lt; 100</span>
+      </div>
+      {% if hidden_gems %}
+      <div class="gems-table-wrap">
+        <table class="gems-table">
+          <thead>
+            <tr>
+              <th>Destination</th>
+              <th>Category</th>
+              <th>County</th>
+              <th>Rating</th>
+              <th>Reviews</th>
+              <th>Clicks</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for gem in hidden_gems %}
+            <tr>
+              <td class="gem-name-cell">
+                <img src="{{ gem.image_url }}" alt="{{ gem.name }}" class="gem-thumb"
+                     onerror="this.src='https://images.unsplash.com/photo-1547471080-7cc2caa01a7e?auto=format&fit=crop&w=80&q=60'"/>
+                {{ gem.name }}
+              </td>
+              <td><span class="badge badge-cat badge-{{ gem.category|lower }}">{{ gem.category }}</span></td>
+              <td>{{ gem.county or gem.region }}</td>
+              <td><strong>{{ gem.rating or '—' }}</strong></td>
+              <td>{{ gem.user_ratings_total or 0 }}</td>
+              <td>{{ gem.click_count or 0 }}</td>
+              <td><a href="{{ url_for('destination_detail', place_id=gem.place_id) }}" class="table-link">View</a></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state-sm">No hidden gems yet.</div>
+      {% endif %}
+    </div>
+
+    <div class="admin-panel">
+      <div class="panel-header">
+        <h2>Recent Searches</h2>
+      </div>
+      {% if recent_searches %}
+      <div class="searches-list">
+        {% for log in recent_searches %}
+        <div class="search-log-row">
+          <div class="search-log-query">{{ log.query or 'Browse' }}</div>
+          <div class="search-log-meta">
+            <span>{{ log.results_count }} results</span>
+            <span class="search-log-time">{{ log.created_at }}</span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-state-sm">No searches yet.</div>
+      {% endif %}
+    </div>
+
+  </div>
+
+  <!-- ── USER MANAGEMENT ────────────────────────── -->
+  <div class="admin-panel admin-panel--full">
+    <div class="panel-header">
+      <h2>User Management</h2>
+      <span class="panel-sub">{{ stats.total_users }} registered user{{ 's' if stats.total_users != 1 else '' }}</span>
+    </div>
+    {% if users %}
+    <div class="admin-users-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Username</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Registered</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for user in users %}
+          <tr>
+            <td>{{ user.username or '—' }}</td>
+            <td>{{ user.email }}</td>
+            <td>
+              {% if user.is_admin %}
+                <span class="badge badge-admin">Admin</span>
+              {% else %}
+                <span class="badge badge-visitor">Visitor</span>
+              {% endif %}
+            </td>
+            <td>{{ user.created_at[:10] }}</td>
+            <td>
+              {% if not user.is_admin %}
+              <button class="btn-sm-delete" onclick="deleteUser({{ user.id }}, '{{ user.email }}')">Delete</button>
+              {% else %}
+              <span class="text-muted">—</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state-sm">No users yet.</div>
+    {% endif %}
+  </div>
+
+</div>
+
+<!-- Updated stats to include total_users -->
+<style>
+.admin-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 2rem;
+  margin-bottom: 2rem;
+}
+.admin-header h1 {
+  font-size: 2rem;
+  margin-bottom: 0.5rem;
+}
+.admin-intro {
+  color: #475569;
+  max-width: 680px;
+  margin-bottom: 0.75rem;
+  line-height: 1.75;
+}
+.admin-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+.admin-meta span,
+.admin-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.55rem 0.95rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.admin-meta span {
+  background: #eef2ff;
+  color: #3730a3;
+}
+.admin-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  align-items: flex-end;
+}
+.admin-pill {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  color: #1f2937;
+}
+
+.admin-users-table {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.admin-users-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+
+.admin-users-table th {
+  padding: 1rem;
+  text-align: left;
+  background: #f9fafb;
+  border-bottom: 2px solid #e5e7eb;
+  font-weight: 600;
+  color: #374151;
+}
+
+.admin-users-table td {
+  padding: 1rem;
+  border-bottom: 1px solid #e5e7eb;
+  vertical-align: middle;
+}
+
+.admin-users-table tr:last-child td {
+  border-bottom: none;
+}
+
+.badge-admin {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  background: #dbeafe;
+  color: #1e40af;
+  border-radius: 4px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.badge-visitor {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  background: #dcfce7;
+  color: #166534;
+  border-radius: 4px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.btn-sm-delete {
+  padding: 0.4rem 0.8rem;
+  background: #fecaca;
+  color: #991b1b;
+  border: none;
+  border-radius: 4px;
+  font-size: 0.8125rem;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.btn-sm-delete:hover {
+  background: #fca5a5;
+}
+
+.text-muted {
+  color: #9ca3af;
+}
+
+.admin-panel--full {
+  grid-column: 1 / -1;
+}
+</style>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// ── USER MANAGEMENT ─────────────────────────────
+function deleteUser(userId, email) {
+  if (!confirm(`Are you sure you want to delete ${email}? This action cannot be undone.`)) {
+    return;
+  }
+  fetch(`/api/admin/delete-user/${userId}`, { method: 'POST' })
+    .then(r => r.json())
+    .then(data => {
+      if (data.success) {
+        alert('User deleted successfully');
+        location.reload();
+      } else {
+        alert(`Error: ${data.error}`);
+      }
+    })
+    .catch(e => alert('Failed to delete user'));
+}
+</script>
+{% endblock %}

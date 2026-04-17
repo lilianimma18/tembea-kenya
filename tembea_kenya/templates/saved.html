@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+{% block title %}My Trips — Tembea Kenya{% endblock %}
+
+{% block content %}
+<div class="saved-page">
+  <div class="page-hero">
+    <div>
+      <h1>My Trips</h1>
+      <p>All your saved places and traveller reviews in one place.</p>
+    </div>
+  </div>
+
+  <div class="saved-grid">
+    <div class="saved-card">
+      <div class="saved-card-header">
+        <h2>Saved Destinations</h2>
+        <p>Places you added to your visit list.</p>
+      </div>
+      {% if favorites %}
+      <div class="saved-list">
+        {% for dest in favorites %}
+        <a href="{{ url_for('destination_detail', place_id=dest.place_id) }}" class="saved-item">
+          <div class="saved-item-meta">
+            <strong>{{ dest.name }}</strong>
+            <span>{{ dest.category }} • {{ dest.county or dest.region }}</span>
+          </div>
+          <span class="saved-link">View</span>
+        </a>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <p>You haven't saved any destinations yet.</p>
+        <a href="{{ url_for('discover') }}" class="btn-outline">Explore destinations</a>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="saved-card">
+      <div class="saved-card-header">
+        <h2>Your Reviews</h2>
+        <p>See what you shared about places you've visited.</p>
+      </div>
+      {% if reviews %}
+      <div class="saved-list saved-reviews">
+        {% for review in reviews %}
+        <div class="review-summary">
+          <div class="review-summary-head">
+            <div>
+              <strong>{{ review.name or review.place_id }}</strong>
+              <div class="review-rating-summary">{{ '★' * review.rating }}{{ '☆' * (5 - review.rating) }}</div>
+            </div>
+            <a href="{{ url_for('destination_detail', place_id=review.place_id) }}" class="saved-link">Edit</a>
+          </div>
+          <p>{{ review.comment or 'No comment provided yet.' }}</p>
+          <span class="review-date">Updated {{ review.updated_at[:10] }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <p>You haven't left any reviews yet.</p>
+        <a href="{{ url_for('discover') }}" class="btn-outline">Find a place to review</a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<style>
+.saved-page {
+  padding: 2rem 0;
+}
+.page-hero {
+  margin-bottom: 2rem;
+}
+.page-hero h1 {
+  font-size: 2rem;
+  margin-bottom: 0.5rem;
+}
+.page-hero p {
+  color: #6b7280;
+}
+
+.saved-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+}
+
+.saved-card {
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  padding: 1.5rem;
+}
+
+.saved-card-header h2 {
+  margin-bottom: 0.25rem;
+}
+
+.saved-card-header p {
+  color: #6b7280;
+  margin-bottom: 1rem;
+}
+
+.saved-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.saved-item,
+.review-summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: center;
+  padding: 1rem;
+  border: 1px solid #f3f4f6;
+  border-radius: 12px;
+  text-decoration: none;
+  color: inherit;
+  background: #ffffff;
+}
+
+.saved-item:hover,
+.review-summary:hover {
+  border-color: #e5e7eb;
+  background: #f9fafb;
+}
+
+.saved-item-meta {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.saved-item-meta span,
+.review-date {
+  color: #6b7280;
+  font-size: 0.9rem;
+}
+
+.saved-link {
+  color: #c8890a;
+  font-weight: 600;
+}
+
+.review-summary-head {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+.review-rating-summary {
+  color: #f59e0b;
+  margin-top: 0.25rem;
+}
+
+.review-summary p {
+  color: #374151;
+  margin: 0.75rem 0 0;
+}
+
+.empty-state {
+  padding: 2rem;
+  background: #f8fafc;
+  border: 1px dashed #d1d5db;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.empty-state p {
+  margin-bottom: 1rem;
+  color: #475569;
+}
+
+.btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+@media (max-width: 960px) {
+  .saved-grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+{% endblock %}
